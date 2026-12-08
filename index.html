@@ -1,1 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Range to Course</title>
+  <style>
+    :root {
+      --green: #1f5f3a;
+      --green-light: #e8f2ec;
+      --sand: #f6f1e6;
+      --ink: #1d2420;
+      --muted: #5b675f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--sand);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--green);
+      color: #fff;
+      padding: 48px 20px 40px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 2.4rem; letter-spacing: -0.5px; }
+    header p { margin: 8px 0 0; opacity: 0.85; font-size: 1.1rem; }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; }
+    section {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    h2 {
+      margin-top: 0;
+      color: var(--green);
+      font-size: 1.35rem;
+    }
+    .label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--green);
+      background: var(--green-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .statement {
+      font-size: 1.15rem;
+      font-weight: 600;
+      border-left: 4px solid var(--green);
+      padding-left: 14px;
+      margin: 12px 0 16px;
+    }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .button {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 14px 26px;
+      background: var(--green);
+      color: #fff;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .note { color: var(--muted); font-size: 0.95rem; }
+    footer {
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--muted);
+      border-top: 1px solid #e2dccd;
+    }
+    footer strong { color: var(--ink); }
+  </style>
+</head>
+<body>
 
+  <header>
+    <h1>Range to Course</h1>
+    <p>Practice at the range like every shot counts.</p>
+  </header>
+
+  <main>
+
+    <section id="problem">
+      <span class="label">The problem</span>
+      <h2>Great at the range, worse on the course</h2>
+      <p class="statement">Intermediate golfers aren't performing at the same level on the course as they do at the range.</p>
+      <p><strong>How I found it:</strong> After spending time at the range and on the course with a couple of golfers I know, we talked about golfing at the course versus the range. They said the transition from the range to the course is hard for them for a number of reasons. I asked them follow-up questions to get more data, then used AI to help organize their answers into one central idea.</p>
+      <p>What they told me:</p>
+      <ul>
+        <li><strong>No variety:</strong> at the range they hit the same club at the same target over and over. The course changes clubs and targets every shot.</li>
+        <li><strong>No pressure:</strong> a bad shot at the range costs nothing. On the course, every shot counts.</li>
+        <li><strong>No feedback:</strong> they're inconsistent (slicing, hooking, misses everywhere) and often have to guess why.</li>
+      </ul>
+      <p><strong>What "fixed" looks like:</strong> the gap between how they play at the range and how they play on the course gets smaller while using this website.</p>
+    </section>
+
+    <section id="solution">
+      <span class="label">The solution</span>
+      <h2>Play a simulated round at the range</h2>
+      <p>Range to Course turns a range session into a round of golf:</p>
+      <ul>
+        <li><strong>Hole by hole:</strong> the site tells you the club and target for each shot, so you practice like you play.</li>
+        <li><strong>Every shot counts:</strong> one ball per shot, no do-overs, a running score, and penalty strokes for hazards.</li>
+        <li><strong>Quick logging:</strong> after each swing, tap where the ball went and where it felt like you hit it on the club.</li>
+        <li><strong>Your patterns:</strong> after the round, see your misses by club and the likely cause, with a drill to try next time.</li>
+      </ul>
+      <span class="button" aria-disabled="true">Start a round (coming soon)</span>
+    </section>
+
+    <section id="did-it-work">
+      <span class="label">Did it work?</span>
+      <h2>Results from real golfers</h2>
+      <p class="note">Coming soon, after testing with the golfers who have this problem.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    Built by <strong>Ella Firth</strong> &middot; BMIS 235 Final Project &middot; Gonzaga University
+  </footer>
+
+</body>
+</html>
