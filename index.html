@@ -91,7 +91,7 @@
        Text that sits right on the fairway uses a deep rough green so it stays readable. */
     :root {
       --rough: #539437; --rough-deep: #2b5219; --fairway: #A0D160; --fairway-stripe: #9bcd5a;
-      --bunker: #E3DDAC; --bunker-edge: #cdc489; --bunker-hover: #d8d197;
+      --bunker: #E9E1CB; --bunker-edge: #CBBE9C; --bunker-hover: #DFD5BB; --header: #4A8731; --header-edge: #3C7026;
       --green: var(--rough); --green2: #467d2e; --green-light: #edf6e2; --ink: #1d2a14; --muted: #4f5c48;
     }
     body {
@@ -99,7 +99,7 @@
       background-image: repeating-linear-gradient(135deg, var(--fairway) 0 70px, var(--fairway-stripe) 70px 140px);
     }
 
-    header { background: var(--rough); border-bottom: 8px solid var(--green2); }
+    header { background: var(--header); border-bottom: 8px solid var(--header-edge); }
     .label { background: var(--green-light); color: var(--rough-deep); }
     .button { background: var(--bunker); color: var(--ink); border: 2px solid var(--bunker-edge); }
     .button:hover { background: var(--bunker-hover); }
@@ -116,7 +116,7 @@
     .nav a { font-weight: 700; font-size: 1.2rem; opacity: 1; }
     .label { background: #e6f0d6; color: var(--rough-deep); }
     .howto { background: #eaf2dc; }
-    .button { border-color: #b8ad6a; }
+    .button { border-color: var(--bunker-edge); }
   </style>
 </head>
 <body>

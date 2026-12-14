@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#539437">
+  <meta name="theme-color" content="#4A8731">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" type="image/png" href="icon-192.png">
@@ -116,7 +116,7 @@
        Text that sits right on the fairway uses a deep rough green so it stays readable. */
     :root {
       --rough: #539437; --rough-deep: #2b5219; --fairway: #A0D160; --fairway-stripe: #9bcd5a;
-      --bunker: #E3DDAC; --bunker-edge: #cdc489; --bunker-hover: #d8d197;
+      --bunker: #E9E1CB; --bunker-edge: #CBBE9C; --bunker-hover: #DFD5BB; --header: #4A8731; --header-edge: #3C7026;
       --green: var(--rough); --green2: #467d2e; --green-light: #edf6e2; --ink: #1d2a14; --muted: #4f5c48;
     }
     body {
@@ -124,7 +124,7 @@
       background-image: repeating-linear-gradient(135deg, var(--fairway) 0 70px, var(--fairway-stripe) 70px 140px);
     }
 
-    header { background: var(--rough); border-bottom: 6px solid var(--green2); }
+    header { background: var(--header); border-bottom: 6px solid var(--header-edge); }
     .btn { background: var(--bunker); color: var(--ink); border: 2px solid var(--bunker-edge); }
     .btn:hover:not(:disabled) { background: var(--bunker-hover); }
     .btn.ghost { background: #fff; color: var(--rough-deep); border: 1.5px solid var(--rough); }
@@ -147,7 +147,7 @@
 
     .card, .tile, .statgrid div { background: var(--card); }
     .card .statgrid div { background: #eaf2dc; }
-    .btn { border-color: #b8ad6a; }
+    .btn { border-color: var(--bunker-edge); }
     .btn.ghost { background: var(--card); color: var(--rough-deep); }
     .tile b { color: var(--accent-text); }
     header a { font-size: 1.2rem; }
