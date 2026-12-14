@@ -105,6 +105,18 @@
     .button:hover { background: var(--bunker-hover); }
     footer { color: var(--rough-deep); border-top: 0; }
     footer strong { color: var(--ink); }
+
+    /* ---------- Cream cards + readability ----------
+       Cards are #F7F4D5. Small accent text uses a slightly deeper rough (#3f7a2a) so it passes contrast;
+       large headings and fills keep the #539437 rough. */
+    :root { --card: #F7F4D5; --accent-text: #3f7a2a; --muted: #4f5c48; }
+
+    section { background: var(--card); }
+    header p { font-weight: 600; font-size: 1.2rem; opacity: 1; }
+    .nav a { font-weight: 700; font-size: 1.2rem; opacity: 1; }
+    .label { background: #e6f0d6; color: var(--rough-deep); }
+    .howto { background: #eaf2dc; }
+    .button { border-color: #b8ad6a; }
   </style>
 </head>
 <body>

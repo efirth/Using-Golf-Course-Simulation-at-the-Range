@@ -68,6 +68,18 @@
     .card.solution:hover, .card.solution:focus { background: var(--bunker-hover); border-color: var(--rough); }
     .take { border-top-color: var(--rough); }
     .back { color: var(--rough-deep); background: rgba(255,255,255,.75); padding: 6px 14px; border-radius: 999px; }
+
+    /* ---------- Cream cards + readability ----------
+       Cards are #F7F4D5. Small accent text uses a slightly deeper rough (#3f7a2a) so it passes contrast;
+       large headings and fills keep the #539437 rough. */
+    :root { --card: #F7F4D5; --accent-text: #3f7a2a; --muted: #4f5c48; }
+
+    .problem, .card, .take { background: var(--card); }
+    .line b { color: var(--accent-text); }
+    .project { font-weight: 700; color: #fff; }
+    .card.solution { background: var(--bunker); border-color: #b8ad6a; }
+    .card.solution:hover, .card.solution:focus { background: var(--bunker-hover); }
+    .back { background: var(--card); }
   </style>
 </head>
 <body>

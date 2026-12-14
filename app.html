@@ -139,6 +139,27 @@
     .maplabel.ob { fill: #ffd9d4; }
     .maplabel.pen { fill: #fff; stroke: #b3261e; stroke-width: 2.5px; paint-order: stroke; }
     footer { color: var(--rough-deep); }
+
+    /* ---------- Cream cards + readability ----------
+       Cards are #F7F4D5. Small accent text uses a slightly deeper rough (#3f7a2a) so it passes contrast;
+       large headings and fills keep the #539437 rough. */
+    :root { --card: #F7F4D5; --accent-text: #3f7a2a; --muted: #4f5c48; }
+
+    .card, .tile, .statgrid div { background: var(--card); }
+    .card .statgrid div { background: #eaf2dc; }
+    .btn { border-color: #b8ad6a; }
+    .btn.ghost { background: var(--card); color: var(--rough-deep); }
+    .tile b { color: var(--accent-text); }
+    header a { font-size: 1.2rem; }
+    header .sub { font-size: 1.2rem; font-weight: 700; opacity: 1; }
+    header a:first-child .sub { display: none; }
+    .flash.good { color: var(--rough-deep); background: #e2efcf; }
+    .plan { background: #eaf2dc; }
+    .clubrec, .opt.on { background: var(--accent-text); border-color: var(--accent-text); }
+    .opt.on small { color: #eef6e4; }
+    .statgrid b { color: var(--accent-text); }
+    .tipcard { border-left-color: var(--rough); }
+    .maplabel { font-weight: 800; stroke: #2b5219; stroke-width: 2.5px; paint-order: stroke; }
   </style>
 </head>
 <body>
