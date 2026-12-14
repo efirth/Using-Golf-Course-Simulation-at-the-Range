@@ -9,7 +9,7 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--sand); }
-    .slide { display: none; min-height: 100vh; padding: 4vh 5vw; flex-direction: column; }
+    .slide { display: none; min-height: 100vh; padding: 3.5vh 5vw; flex-direction: column; }
     /* Home shows by default; the takeaways slide shows when the URL ends in #takeaways. */
     #home { display: flex; }
     #takeaways:target { display: flex; }
@@ -17,11 +17,11 @@
     .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--green); padding-bottom: 1.5vh; }
     .name { font-size: clamp(2rem, 4.5vw, 3.6rem); font-weight: 800; color: var(--green); margin: 0; letter-spacing: -1px; }
     .project { font-size: clamp(1rem, 1.6vw, 1.3rem); color: var(--muted); }
-    .split { flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 4vw; align-items: center; padding-top: 3vh; }
+    .split { flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 4vw; align-items: center; padding-top: 2vh; }
     .problem h2 { font-size: clamp(1rem, 1.5vw, 1.2rem); text-transform: uppercase; letter-spacing: 2px; color: var(--green2); margin: 0 0 1.5vh; }
-    .line { margin: 0 0 2.6vh; }
+    .line { margin: 0 0 2vh; }
     .line b { display: block; font-size: clamp(.95rem, 1.4vw, 1.15rem); color: var(--green); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .6vh; }
-    .line p { margin: 0; font-size: clamp(1.05rem, 1.75vw, 1.5rem); line-height: 1.4; }
+    .line p { margin: 0; font-size: clamp(1rem, 1.55vw, 1.35rem); line-height: 1.4; }
     .line.lead p { font-size: clamp(1.3rem, 2.4vw, 2.1rem); font-weight: 700; line-height: 1.25; }
     .cards { display: grid; gap: 3vh; }
     .card { display: block; background: #fff; border-radius: 18px; padding: 3.5vh 2.5vw; text-decoration: none; color: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,.08); border: 2px solid transparent; transition: transform .15s, border-color .15s; }
@@ -78,15 +78,15 @@
       <div class="problem">
         <div class="line lead">
           <b>The problem</b>
-          <p>Intermediate golfers aren't performing at the same levels on the course as they are at the range.</p>
+          <p>Beginner-to-intermediate golfers aren't performing at the same levels on the course as they are at the range.</p>
         </div>
         <div class="line">
           <b>How I found it</b>
-          <p>After being at the range and golf course with a couple golfers I know, we talked about golfing at the course versus the range. They said the transition from the range to the course is hard for them for a number of reasons. I asked them a few questions to get more data, and asked AI to help me organize this data into a central idea.</p>
+          <p>Over the past few months, I've been able to go to the golf range and course with a couple golfers I know. I don't know a lot about golf, so I ask a lot of questions. In talking to them separately, I found they both had an issue with translating the skills they developed at the range to the course. They both said that the range is good for practicing things like form, but doesn't always improve other skills you need to play on a real course.</p>
         </div>
         <div class="line">
           <b>What "fixed" looks like</b>
-          <p>When the gap in performance between range and course golfing for intermediate-experienced golfers lessens while using this website.</p>
+          <p>After using this app, the performance gap between practicing at the range and playing on the course narrows for intermediate to experienced golfers. Users build and practice skills at the range that they can use to directly improve their performance on the course.</p>
         </div>
       </div>
       <div class="cards">
