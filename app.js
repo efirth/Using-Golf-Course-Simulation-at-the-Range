@@ -660,21 +660,31 @@ const HS_KEY = "rtc_hs_tip_done";
 function isInstalled() {
   return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
 }
+function deviceType() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "other";
+}
+// Short steps for the phone they're on (both if we can't tell).
 function homeScreenSteps() {
+  const ios = `<li><b>iPhone:</b> tap <b>Share</b> <span aria-hidden="true">⬆︎</span>, then <b>Add to Home Screen</b></li>`;
+  const android = `<li><b>Android:</b> tap <b>⋮</b>, then <b>Add to Home screen</b></li>`;
+  const d = deviceType();
+  const steps = d === "ios" ? ios : d === "android" ? android : ios + android;
   return `
-    <ol>
-      <li><b>iPhone (Safari):</b> tap the Share button (square with an arrow), then <b>Add to Home Screen</b>.</li>
-      <li><b>Android (Chrome):</b> tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
-      <li>From then on, open Range to Course from the new icon. It opens like an app, and your rounds stay saved.</li>
+    <ol class="hssteps">
+      ${steps}
+      <li>Open Range to Course from the new icon from now on</li>
     </ol>
-    <p class="muted small">On iPhone, the Home Screen icon keeps its own saved rounds, separate from Safari. Add it before your first round, or use Backup &amp; restore to move rounds over.</p>`;
+    ${d !== "android" ? `<p class="muted small">iPhone tip: do this before your first round. The icon keeps its own saved rounds.</p>` : ""}`;
 }
 function homeScreenTip() {
   if (isInstalled() || load(HS_KEY, false)) return "";
   return `
     <div class="card hstip">
-      <h2>📲 Add this to your Home Screen</h2>
-      <p class="small">It opens like an app and keeps your progress safer. No account needed.</p>
+      <h2>📲 Save it to your Home Screen</h2>
+      <p class="small">It opens like an app, and your rounds stay saved.</p>
       ${homeScreenSteps()}
       <button class="btn" onclick="save(HS_KEY, true); render()">Got it</button>
     </div>`;
