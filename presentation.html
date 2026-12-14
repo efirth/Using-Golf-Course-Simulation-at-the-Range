@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Range to Course · Ella Firth · Presentation</title>
+  <style>
+    :root { --green: #1f5f3a; --green2: #2e7d4f; --green-light: #e8f2ec; --sand: #f6f1e6; --ink: #1d2420; --muted: #5b675f; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--sand); }
+    .slide { display: none; min-height: 100vh; padding: 4vh 5vw; flex-direction: column; }
+    /* Home shows by default; the takeaways slide shows when the URL ends in #takeaways. */
+    #home { display: flex; }
+    #takeaways:target { display: flex; }
+    #takeaways:target ~ #home, body:has(#takeaways:target) #home { display: none; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--green); padding-bottom: 1.5vh; }
+    .name { font-size: clamp(2rem, 4.5vw, 3.6rem); font-weight: 800; color: var(--green); margin: 0; letter-spacing: -1px; }
+    .project { font-size: clamp(1rem, 1.6vw, 1.3rem); color: var(--muted); }
+    .split { flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 4vw; align-items: center; padding-top: 3vh; }
+    .problem h2 { font-size: clamp(1rem, 1.5vw, 1.2rem); text-transform: uppercase; letter-spacing: 2px; color: var(--green2); margin: 0 0 1.5vh; }
+    .line { margin: 0 0 2.6vh; }
+    .line b { display: block; font-size: clamp(.95rem, 1.4vw, 1.15rem); color: var(--green); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .6vh; }
+    .line p { margin: 0; font-size: clamp(1.05rem, 1.75vw, 1.5rem); line-height: 1.4; }
+    .line.lead p { font-size: clamp(1.3rem, 2.4vw, 2.1rem); font-weight: 700; line-height: 1.25; }
+    .cards { display: grid; gap: 3vh; }
+    .card { display: block; background: #fff; border-radius: 18px; padding: 3.5vh 2.5vw; text-decoration: none; color: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,.08); border: 2px solid transparent; transition: transform .15s, border-color .15s; }
+    .card:hover, .card:focus { transform: translateY(-3px); border-color: var(--green2); outline: none; }
+    .card .label { font-size: clamp(1.4rem, 2.5vw, 2.2rem); font-weight: 800; color: var(--green); }
+    .card p { margin: 1vh 0 0; font-size: clamp(.95rem, 1.35vw, 1.15rem); color: var(--muted); }
+    .card.solution { background: var(--green); }
+    .card.solution .label, .card.solution p { color: #fff; }
+    .card.solution p { opacity: .85; }
+    .takeaways { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5vw; align-items: start; padding-top: 5vh; }
+    .take { background: #fff; border-radius: 18px; padding: 3.5vh 2vw; box-shadow: 0 2px 10px rgba(0,0,0,.08); border-top: 6px solid var(--green2); min-height: 40vh; }
+    .take h3 { margin: 0 0 2vh; font-size: clamp(1.2rem, 2vw, 1.7rem); color: var(--green); }
+    .take p { margin: 0; font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1.45; }
+    .take p.todo { color: #9aa39d; font-style: italic; }
+    .back { align-self: flex-start; margin-top: 3vh; font-size: 1.1rem; color: var(--green); font-weight: 700; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    @media (max-width: 760px) {
+      .split, .takeaways { grid-template-columns: 1fr; }
+      .top { flex-direction: column; }
+      .take { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="slide" id="takeaways">
+    <div class="top">
+      <h1 class="name">Ella Firth</h1>
+      <span class="project">Takeaways</span>
+    </div>
+    <div class="takeaways">
+      <div class="take">
+        <h3>What did this make me think?</h3>
+        <p class="todo">[Ella: how your view of the problem, or of building things, changed.]</p>
+      </div>
+      <div class="take">
+        <h3>The biggest lesson</h3>
+        <p class="todo">[Ella: what you'd tell someone starting this project tomorrow.]</p>
+      </div>
+      <div class="take">
+        <h3>The hardest part</h3>
+        <p class="todo">[Ella: what was hardest, and how you got through it.]</p>
+      </div>
+    </div>
+    <a class="back" href="#home">← Back to home</a>
+  </section>
+
+  <section class="slide" id="home">
+    <div class="top">
+      <h1 class="name">Ella Firth</h1>
+      <span class="project">Range to Course · BMIS 235 Final</span>
+    </div>
+    <div class="split">
+      <div class="problem">
+        <div class="line lead">
+          <b>The problem</b>
+          <p>Intermediate golfers aren't performing at the same levels on the course as they are at the range.</p>
+        </div>
+        <div class="line">
+          <b>How I found it</b>
+          <p>After being at the range and golf course with a couple golfers I know, we talked about golfing at the course versus the range. They said the transition from the range to the course is hard for them for a number of reasons. I asked them a few questions to get more data, and asked AI to help me organize this data into a central idea.</p>
+        </div>
+        <div class="line">
+          <b>What "fixed" looks like</b>
+          <p>When the gap in performance between range and course golfing for intermediate-experienced golfers lessens while using this website.</p>
+        </div>
+      </div>
+      <div class="cards">
+        <a class="card solution" href="app.html">
+          <span class="label">The solution →</span>
+          <p>Open the live tool: play a real course, shot by shot, at the range.</p>
+        </a>
+        <a class="card" href="#takeaways">
+          <span class="label">Takeaways →</span>
+          <p>What I learned, and what was hardest.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

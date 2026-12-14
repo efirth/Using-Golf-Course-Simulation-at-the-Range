@@ -72,9 +72,10 @@
       font-weight: 700;
       font-size: 1.05rem;
       text-decoration: none;
-      opacity: 0.55;
-      cursor: not-allowed;
     }
+    .button:hover { background: #2e7d4f; }
+    .nav { margin-top: 18px; }
+    .nav a { color: #fff; font-weight: 600; margin: 0 10px; opacity: 0.9; }
     .note { color: var(--muted); font-size: 0.95rem; }
     footer {
       text-align: center;
@@ -90,6 +91,7 @@
   <header>
     <h1>Range to Course</h1>
     <p>Practice at the range like every shot counts.</p>
+    <div class="nav"><a href="app.html">Play a round</a><a href="presentation.html">Presentation</a></div>
   </header>
 
   <main>
@@ -118,7 +120,8 @@
         <li><strong>Quick logging:</strong> after each swing, tap where the ball went and where it felt like you hit it on the club.</li>
         <li><strong>Your patterns:</strong> after the round, see your misses by club and the likely cause, with a drill to try next time.</li>
       </ul>
-      <span class="button" aria-disabled="true">Start a round (coming soon)</span>
+      <a class="button" href="app.html">Start a round →</a>
+      <p class="note">Courses: Maplewood Golf Course (Renton, WA), two practice courses, a random course, or add your own.</p>
     </section>
 
     <section id="did-it-work">
