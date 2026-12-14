@@ -681,7 +681,7 @@ function homeScreenTip() {
   if (isInstalled() || load(HS_KEY, false)) return "";
   return `
     <div class="card hstip">
-      <h2>📲 Save it to your Home Screen</h2>
+      <h2>📲 Add it to your Home Screen</h2>
       <p class="small">It opens like an app, and your rounds stay saved.</p>
       ${homeScreenSteps()}
       <button class="btn" onclick="save(HS_KEY, true); render()">Got it</button>
@@ -724,7 +724,7 @@ function renderBackup(note) {
       <button class="btn big" onclick="restoreBackup()">Restore</button>
     </div>
     <div class="card">
-      <h2>📲 Keep it on your Home Screen</h2>
+      <h2>📲 Add it to your Home Screen</h2>
       ${homeScreenSteps()}
     </div>
     <button class="btn ghost" onclick="go('home')">Back to menu</button>`;
