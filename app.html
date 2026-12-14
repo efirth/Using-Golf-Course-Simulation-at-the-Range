@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Range to Course">
+  <link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
   <title>Range to Course · Play</title>
   <style>
     :root { --green: #1f5f3a; --green2: #2e7d4f; --green-light: #e8f2ec; --sand: #f6f1e6; --ink: #1d2420; --muted: #5b675f; --red: #b3261e; --red-light: #fdecea; --amber: #8a5a00; --amber-light: #fff4d6; --blue-light: #e9f0fb; }
@@ -160,6 +161,17 @@
     .statgrid b { color: var(--accent-text); }
     .tipcard { border-left-color: var(--rough); }
     .maplabel { font-weight: 800; stroke: #2b5219; stroke-width: 2.5px; paint-order: stroke; }
+
+    /* ---------- Font: Montserrat (free, SIL Open Font License; license in fonts/OFL.txt) ---------- */
+    @font-face {
+      font-family: "Montserrat";
+      src: url("fonts/Montserrat.woff") format("woff");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    body, button, input, select, textarea { font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    svg text { font-family: "Montserrat", sans-serif; }
   </style>
 </head>
 <body>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
   <title>Range to Course</title>
   <style>
     :root {
@@ -117,6 +118,17 @@
     .label { background: #e6f0d6; color: var(--rough-deep); }
     .howto { background: #eaf2dc; }
     .button { border-color: var(--bunker-edge); }
+
+    /* ---------- Font: Montserrat (free, SIL Open Font License; license in fonts/OFL.txt) ---------- */
+    @font-face {
+      font-family: "Montserrat";
+      src: url("fonts/Montserrat.woff") format("woff");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    body, button, input, select, textarea { font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    svg text { font-family: "Montserrat", sans-serif; }
   </style>
 </head>
 <body>
