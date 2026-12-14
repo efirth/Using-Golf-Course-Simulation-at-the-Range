@@ -1,0 +1,14 @@
+{
+  "name": "Range to Course",
+  "short_name": "Range to Course",
+  "description": "Play a real golf course, shot by shot, at the driving range.",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e6",
+  "theme_color": "#1f5f3a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -46,6 +46,7 @@ function renderHome() {
       <button class="btn ghost" onclick="abandonRound()">Quit this round</button>
     </div>` : "";
   app.innerHTML = `
+    ${homeScreenTip()}
     ${resume}
     <div class="card">
       <h2>Start a round</h2>
@@ -67,6 +68,7 @@ function renderHome() {
       <button class="tile" onclick="go('real')"><b>Log a real round</b><span>Your score on the actual course</span></button>
       <button class="tile" onclick="go('bag')"><b>My bag</b><span>Club distances, left or right-handed</span></button>
       <button class="tile" onclick="go('course')"><b>Add your course</b><span>Play the course you actually play</span></button>
+      <button class="tile wide" onclick="go('backup')"><b>Backup &amp; restore</b><span>Save your rounds, or move them to another phone</span></button>
     </div>`;
   updateHolesSel();
 }
@@ -105,7 +107,8 @@ function startRound() {
 }
 
 function newHoleState(hole) {
-  return { remaining: hole.yards, lie: "tee", strokes: 0, phase: "full", shotNum: 1, fairway: null, gir: false, chipClose: false, greenBunker: false };
+  return { remaining: hole.yards, lie: "tee", strokes: 0, phase: "full", shotNum: 1, fairway: null, gir: false, chipClose: false, greenBunker: false,
+           trail: [{ x: MAP.cx, y: MAP.teeY }] };
 }
 
 function abandonRound() {
@@ -150,9 +153,14 @@ function renderPlay() {
       <div><span class="holenum">Hole ${hole.number}</span><span class="muted"> · Par ${hole.par} · ${hole.yards} yds</span></div>
       <div class="score">Round: <b>${toParText(roundToPar())}</b> <span class="muted small">thru ${current.scores.length}</span></div>
     </div>
-    ${hole.tip ? `<p class="tip">${esc(hole.tip)}</p>` : ""}
-    <div class="chips">${hazardChips(hole.tee, "Tee:")}${hazardChips(hole.green, "Green:")}</div>
-    ${flash ? `<div class="flash ${flash.kind}">${esc(flash.text)}</div>` : ""}`;
+    <div class="mapwrap">
+      ${holeMapSVG(hole, h.trail || [])}
+      <div class="mapside">
+        ${hole.tip ? `<p class="tip">${esc(hole.tip)}</p>` : ""}
+        <div class="chips">${hazardChips(hole.tee, "Tee:")}${hazardChips(hole.green, "Green:")}</div>
+        ${flash ? `<div class="flash ${flash.kind}">${esc(flash.text)}</div>` : ""}
+      </div>
+    </div>`;
 
   let body = "";
   if (h.phase === "full") body = renderFullShot(hole, h);
@@ -216,6 +224,19 @@ function logShot() {
   h.remaining = res.remaining;
   h.lie = res.lie;
   h.greenBunker = res.greenBunker;
+  h.trail = h.trail || [];
+  const prev = h.trail[h.trail.length - 1] || { x: MAP.cx, y: MAP.teeY };
+  if (res.hazardHit === "ob") {
+    // Show where it went out, then back to the same spot to replay.
+    h.trail.push({ x: MAP.cx + (picks.dir === "left" ? -1 : 1) * 80, y: Math.max(prev.y - 50, MAP.greenY), penalty: true });
+    h.trail.push({ x: prev.x, y: prev.y });
+  } else if (res.onGreen) {
+    h.trail.push(greenPoint());
+  } else {
+    const p = mapPoint(hole, res.remaining, sideFor(picks.dir, res.lie));
+    if (res.hazardHit === "water") p.penalty = true;
+    h.trail.push(p);
+  }
   if (res.onGreen) { h.phase = "putt"; h.gir = h.strokes <= hole.par - 2; h.chipClose = false; }
   else if (res.shortGame) h.phase = "short";
   else h.phase = "full";
@@ -246,6 +267,9 @@ function chip(result) {
   snapshot();
   h.strokes++;
   current.shots.push({ type: "short", hole: hole.number, result, bunker: h.greenBunker });
+  h.trail = h.trail || [];
+  if (result === "miss") h.trail.push(mapPoint(hole, 12, 0.7));
+  else h.trail.push(result === "close" ? greenPoint() : { x: MAP.cx - 10, y: MAP.greenY + 12 });
   if (result === "miss") {
     h.remaining = 12; h.greenBunker = false;
     flash = { text: "Missed the green. Chip again.", kind: "bad" };
@@ -631,10 +655,128 @@ function deleteCourse(id) {
   renderCourse();
 }
 
+// ---------- Home Screen tip ----------
+const HS_KEY = "rtc_hs_tip_done";
+function isInstalled() {
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+}
+function homeScreenSteps() {
+  return `
+    <ol>
+      <li><b>iPhone (Safari):</b> tap the Share button (square with an arrow), then <b>Add to Home Screen</b>.</li>
+      <li><b>Android (Chrome):</b> tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+      <li>From then on, open Range to Course from the new icon. It opens like an app, and your rounds stay saved.</li>
+    </ol>
+    <p class="muted small">On iPhone, the Home Screen icon keeps its own saved rounds, separate from Safari. Add it before your first round, or use Backup &amp; restore to move rounds over.</p>`;
+}
+function homeScreenTip() {
+  if (isInstalled() || load(HS_KEY, false)) return "";
+  return `
+    <div class="card hstip">
+      <h2>📲 Add this to your Home Screen</h2>
+      <p class="small">It opens like an app and keeps your progress safer. No account needed.</p>
+      ${homeScreenSteps()}
+      <button class="btn" onclick="save(HS_KEY, true); render()">Got it</button>
+    </div>`;
+}
+
+// ---------- Backup & restore ----------
+function backupData() {
+  return {
+    app: "range-to-course", version: 1, saved: new Date().toISOString(),
+    settings, rounds: load(KEYS.rounds, []), real: load(KEYS.real, []), custom: load(KEYS.custom, []), current: load(KEYS.current, null)
+  };
+}
+function toCode(obj) { return "RTC1:" + btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+function fromText(text) {
+  text = text.trim();
+  const json = text.startsWith("RTC1:") ? decodeURIComponent(escape(atob(text.slice(5).replace(/\s/g, "")))) : text;
+  const data = JSON.parse(json);
+  if (!data || data.app !== "range-to-course") throw new Error("not a Range to Course backup");
+  return data;
+}
+
+function renderBackup(note) {
+  const rounds = load(KEYS.rounds, []).length, real = load(KEYS.real, []).length, custom = load(KEYS.custom, []).length;
+  app.innerHTML = `
+    ${note ? `<div class="flash ${note.kind}">${esc(note.text)}</div>` : ""}
+    <div class="card">
+      <h2>Backup &amp; restore</h2>
+      <p class="small">No account needed. Your rounds are saved on this phone. Make a backup every so often, or use one to move your rounds to another phone or browser.</p>
+      <p class="muted small">On this phone: ${rounds} range ${rounds === 1 ? "round" : "rounds"}, ${real} course ${real === 1 ? "round" : "rounds"}, ${custom} added ${custom === 1 ? "course" : "courses"}.</p>
+      <button class="btn" onclick="downloadBackup()">Save backup file</button>
+      <button class="btn ghost" onclick="copyBackup()">Copy backup code</button>
+      <p class="muted small">The file goes to your Downloads (or Files on iPhone). The code can be pasted into a text or note to yourself.</p>
+    </div>
+    <div class="card">
+      <h2>Restore</h2>
+      <p class="small">Choose a backup file, or paste a backup code. Rounds are added to what's already here; nothing gets deleted.</p>
+      <label class="field">Backup file <input type="file" id="bkFile" accept=".json,application/json,text/plain"></label>
+      <label class="field">…or paste a backup code <textarea id="bkCode" placeholder="RTC1:..."></textarea></label>
+      <button class="btn big" onclick="restoreBackup()">Restore</button>
+    </div>
+    <div class="card">
+      <h2>📲 Keep it on your Home Screen</h2>
+      ${homeScreenSteps()}
+    </div>
+    <button class="btn ghost" onclick="go('home')">Back to menu</button>`;
+}
+
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(backupData(), null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `range-to-course-backup-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  renderBackup({ text: "Backup file saved. Keep it somewhere you can find it, like Files or your email.", kind: "good" });
+}
+
+function copyBackup() {
+  const code = toCode(backupData());
+  const done = () => renderBackup({ text: "Backup code copied. Paste it into a note or a text to yourself.", kind: "good" });
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => fallbackCopy(code, done));
+  else fallbackCopy(code, done);
+}
+
+function mergeById(existing, incoming) {
+  const ids = new Set(existing.map(x => x.id));
+  const added = (incoming || []).filter(x => x && x.id && !ids.has(x.id));
+  return { list: existing.concat(added), added: added.length };
+}
+
+function applyBackup(data) {
+  const r = mergeById(load(KEYS.rounds, []), data.rounds);
+  const c = mergeById(load(KEYS.real, []), data.real);
+  const k = mergeById(load(KEYS.custom, []), data.custom);
+  save(KEYS.rounds, r.list); save(KEYS.real, c.list); save(KEYS.custom, k.list);
+  let bagUpdated = false;
+  if (data.settings && Array.isArray(data.settings.bag) && data.settings.bag.length) {
+    bagUpdated = true;
+    settings = { hand: data.settings.hand === "left" ? "left" : "right", bag: data.settings.bag };
+    save(KEYS.settings, settings);
+  }
+  let resumed = false;
+  if (!current && data.current && data.current.holes) { current = data.current; save(KEYS.current, current); resumed = true; }
+  return `Restored: ${r.added} range ${r.added === 1 ? "round" : "rounds"}, ${c.added} course ${c.added === 1 ? "round" : "rounds"}, ${k.added} ${k.added === 1 ? "course" : "courses"}${resumed ? ", and your round in progress" : ""}.${bagUpdated ? " Your club distances came over too." : ""}`;
+}
+
+function restoreBackup() {
+  const file = document.getElementById("bkFile").files[0];
+  const code = document.getElementById("bkCode").value;
+  const finish = text => {
+    try { renderBackup({ text: applyBackup(fromText(text)), kind: "good" }); }
+    catch (e) { renderBackup({ text: "That doesn't look like a Range to Course backup. Check that you copied the whole code or picked the right file.", kind: "bad" }); }
+  };
+  if (file) { const fr = new FileReader(); fr.onload = () => finish(String(fr.result)); fr.readAsText(file); }
+  else if (code.trim()) finish(code);
+  else renderBackup({ text: "Choose a backup file or paste a backup code first.", kind: "warn" });
+}
+
 // ---------- Router ----------
 function render() {
   const [screen, arg] = (location.hash.slice(1) || "home").split("/");
-  const views = { home: renderHome, play: renderPlay, summary: () => renderSummary(arg), stats: renderStats, real: renderReal, bag: renderBag, course: renderCourse };
+  const views = { home: renderHome, play: renderPlay, summary: () => renderSummary(arg), stats: renderStats, real: renderReal, bag: renderBag, course: renderCourse, backup: () => renderBackup() };
   (views[screen] || renderHome)();
   if (screen !== "play") showFlashTop();
 }
