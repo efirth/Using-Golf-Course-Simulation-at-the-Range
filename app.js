@@ -666,18 +666,16 @@ function deviceType() {
   if (/Android/i.test(ua)) return "android";
   return "other";
 }
-// Short steps for the phone they're on (both if we can't tell).
+// Short Home Screen steps for iPhone and Android.
 function homeScreenSteps() {
   const ios = `<li><b>iPhone:</b> tap <b>Share</b> <span aria-hidden="true">⬆︎</span>, then <b>Add to Home Screen</b></li>`;
   const android = `<li><b>Android:</b> tap <b>⋮</b>, then <b>Add to Home screen</b></li>`;
-  const d = deviceType();
-  const steps = d === "ios" ? ios : d === "android" ? android : ios + android;
+  // Both phones are always listed; the golfer's own phone goes first.
+  const steps = deviceType() === "android" ? android + ios : ios + android;
   return `
-    <ol class="hssteps">
-      ${steps}
-      <li>Open Range to Course from the new icon from now on</li>
-    </ol>
-    ${d !== "android" ? `<p class="muted small">iPhone tip: do this before your first round. The icon keeps its own saved rounds.</p>` : ""}`;
+    <ul class="hssteps">${steps}</ul>
+    <p class="small">Then open Range to Course from the new icon from now on.</p>
+    <p class="muted small">iPhone tip: do this before your first round. The icon keeps its own saved rounds.</p>`;
 }
 function homeScreenTip() {
   if (isInstalled() || load(HS_KEY, false)) return "";
