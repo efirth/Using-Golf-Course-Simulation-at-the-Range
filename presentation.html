@@ -43,6 +43,31 @@
       .top { flex-direction: column; }
       .take { min-height: 0; }
     }
+
+    /* ---------- Golf course theme ----------
+       rough  #539437 (accent)   fairway #A0D160 (background)   sand #E3DDAC (solution buttons)
+       Text that sits right on the fairway uses a deep rough green so it stays readable. */
+    :root {
+      --rough: #539437; --rough-deep: #2b5219; --fairway: #A0D160; --fairway-stripe: #97c955;
+      --bunker: #E3DDAC; --bunker-edge: #cdc489; --bunker-hover: #d8d197;
+      --green: var(--rough); --green2: #467d2e; --green-light: #edf6e2; --ink: #1d2a14; --muted: #4f5c48;
+    }
+    body {
+      background-color: var(--fairway);
+      background-image: repeating-linear-gradient(135deg, var(--fairway) 0 70px, var(--fairway-stripe) 70px 140px);
+    }
+
+    .top { background: var(--rough); border-bottom: 8px solid var(--green2); margin: -3.5vh -5vw 0; padding: 2.2vh 5vw; align-items: center; }
+    .name { color: #fff; }
+    .project { color: #eef6e4; }
+    .problem { background: #fff; border-radius: 18px; padding: 3vh 2.2vw; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .line b { color: var(--rough); }
+    .card.solution { background: var(--bunker); border-color: var(--bunker-edge); }
+    .card.solution .label { color: var(--rough-deep); }
+    .card.solution p { color: var(--ink); opacity: 1; }
+    .card.solution:hover, .card.solution:focus { background: var(--bunker-hover); border-color: var(--rough); }
+    .take { border-top-color: var(--rough); }
+    .back { color: var(--rough-deep); background: rgba(255,255,255,.75); padding: 6px 14px; border-radius: 999px; }
   </style>
 </head>
 <body>

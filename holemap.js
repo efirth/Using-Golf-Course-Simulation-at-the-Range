@@ -26,7 +26,7 @@ function drawHazard(type, x, y, w, h, vertical) {
     return `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}" fill="#8cc4ec" stroke="#5a9fd0" stroke-width="1"/>`;
   }
   if (type === "bunker") {
-    return `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${h / 2}" fill="#efdca8" stroke="#d4bb76" stroke-width="1"/>`;
+    return `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${h / 2}" fill="#E3DDAC" stroke="#cdc489" stroke-width="1"/>`;
   }
   if (type === "trees") {
     const dots = [];
@@ -34,7 +34,7 @@ function drawHazard(type, x, y, w, h, vertical) {
     for (let i = 0; i < n; i++) {
       const tx = vertical ? x + (i % 2 ? 5 : -5) : x - w / 2 + (i + 0.5) * (w / n);
       const ty = vertical ? y - h / 2 + (i + 0.5) * (h / n) : y + (i % 2 ? 4 : -4);
-      dots.push(`<circle cx="${tx}" cy="${ty}" r="9" fill="#3f7f4f"/><circle cx="${tx - 2}" cy="${ty - 2}" r="4" fill="#5a9a68"/>`);
+      dots.push(`<circle cx="${tx}" cy="${ty}" r="9" fill="#2b5219"/><circle cx="${tx - 2}" cy="${ty - 2}" r="4" fill="#3f7a2a"/>`);
     }
     return dots.join("");
   }
@@ -55,10 +55,10 @@ function holeMapSVG(hole, trail) {
   const { w, h, cx, teeY, greenY, greenR, fwHalf } = MAP;
   const parts = [];
   // Rough background
-  parts.push(`<rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="#cfe5c4"/>`);
+  parts.push(`<rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="#539437"/>`);
   // Fairway (par 4s and 5s)
   if (hole.par > 3) {
-    parts.push(`<path d="M ${cx - fwHalf + 6} ${teeY - 30} L ${cx - fwHalf} ${greenY + greenR + 40} Q ${cx} ${greenY + greenR + 10} ${cx + fwHalf} ${greenY + greenR + 40} L ${cx + fwHalf - 6} ${teeY - 30} Q ${cx} ${teeY - 20} ${cx - fwHalf + 6} ${teeY - 30} Z" fill="#9fd08a"/>`);
+    parts.push(`<path d="M ${cx - fwHalf + 6} ${teeY - 30} L ${cx - fwHalf} ${greenY + greenR + 40} Q ${cx} ${greenY + greenR + 10} ${cx + fwHalf} ${greenY + greenR + 40} L ${cx + fwHalf - 6} ${teeY - 30} Q ${cx} ${teeY - 20} ${cx - fwHalf + 6} ${teeY - 30} Z" fill="#A0D160"/>`);
   }
   // Tee-shot hazards beside the landing area
   const teeMid = (teeY + greenY) / 2 + 20;
@@ -71,9 +71,9 @@ function holeMapSVG(hole, trail) {
   if (g.short) parts.push(drawHazard(g.short, cx, greenY + greenR + 16, 56, 16, false));
   if (g.long) parts.push(drawHazard(g.long, cx, greenY - greenR - 9, 48, 12, false));
   // Green, flag, tee box
-  parts.push(`<circle cx="${cx}" cy="${greenY}" r="${greenR}" fill="#6fbf5a" stroke="#4e9a3d" stroke-width="1.5"/>`);
+  parts.push(`<circle cx="${cx}" cy="${greenY}" r="${greenR}" fill="#c4ea8e" stroke="#7fb84f" stroke-width="1.5"/>`);
   parts.push(`<line x1="${cx}" y1="${greenY}" x2="${cx}" y2="${greenY - 22}" stroke="#333" stroke-width="1.5"/><path d="M ${cx} ${greenY - 22} L ${cx + 12} ${greenY - 18} L ${cx} ${greenY - 14} Z" fill="#d93025"/>`);
-  parts.push(`<rect x="${cx - 12}" y="${teeY - 6}" width="24" height="12" rx="3" fill="#7cbd6b" stroke="#4e9a3d"/>`);
+  parts.push(`<rect x="${cx - 12}" y="${teeY - 6}" width="24" height="12" rx="3" fill="#A0D160" stroke="#2b5219"/>`);
   parts.push(`<text x="${cx}" y="${h - 3}" text-anchor="middle" class="maplabel">Tee · ${hole.yards} yds</text>`);
   // Ball path
   if (trail && trail.length) {

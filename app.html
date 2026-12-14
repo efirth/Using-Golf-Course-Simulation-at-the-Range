@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1f5f3a">
+  <meta name="theme-color" content="#539437">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" type="image/png" href="icon-192.png">
@@ -110,6 +110,35 @@
     .tile.wide { grid-column: span 2; }
     textarea { width: 100%; min-height: 90px; font-family: ui-monospace, Menlo, monospace; font-size: .75rem; border: 1px solid #cfd6d1; border-radius: 8px; padding: 8px; }
     footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 16px; }
+
+    /* ---------- Golf course theme ----------
+       rough  #539437 (accent)   fairway #A0D160 (background)   sand #E3DDAC (solution buttons)
+       Text that sits right on the fairway uses a deep rough green so it stays readable. */
+    :root {
+      --rough: #539437; --rough-deep: #2b5219; --fairway: #A0D160; --fairway-stripe: #97c955;
+      --bunker: #E3DDAC; --bunker-edge: #cdc489; --bunker-hover: #d8d197;
+      --green: var(--rough); --green2: #467d2e; --green-light: #edf6e2; --ink: #1d2a14; --muted: #4f5c48;
+    }
+    body {
+      background-color: var(--fairway);
+      background-image: repeating-linear-gradient(135deg, var(--fairway) 0 70px, var(--fairway-stripe) 70px 140px);
+    }
+
+    header { background: var(--rough); border-bottom: 6px solid var(--green2); }
+    .btn { background: var(--bunker); color: var(--ink); border: 2px solid var(--bunker-edge); }
+    .btn:hover:not(:disabled) { background: var(--bunker-hover); }
+    .btn.ghost { background: #fff; color: var(--rough-deep); border: 1.5px solid var(--rough); }
+    .holenum { color: var(--rough-deep); }
+    .holebar .muted, .score .muted { color: var(--rough-deep); }
+    main > .row .link, .foot .link { color: var(--rough-deep); }
+    .link:disabled { color: #6f8a5f; }
+    .card .statgrid div { background: var(--green-light); }
+    .chart .range { fill: var(--fairway); }
+    .sw.range { background: var(--fairway); }
+    .maplabel { fill: #fff; }
+    .maplabel.ob { fill: #ffd9d4; }
+    .maplabel.pen { fill: #fff; stroke: #b3261e; stroke-width: 2.5px; paint-order: stroke; }
+    footer { color: var(--rough-deep); }
   </style>
 </head>
 <body>

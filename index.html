@@ -85,6 +85,26 @@
       border-top: 1px solid #e2dccd;
     }
     footer strong { color: var(--ink); }
+
+    /* ---------- Golf course theme ----------
+       rough  #539437 (accent)   fairway #A0D160 (background)   sand #E3DDAC (solution buttons)
+       Text that sits right on the fairway uses a deep rough green so it stays readable. */
+    :root {
+      --rough: #539437; --rough-deep: #2b5219; --fairway: #A0D160; --fairway-stripe: #97c955;
+      --bunker: #E3DDAC; --bunker-edge: #cdc489; --bunker-hover: #d8d197;
+      --green: var(--rough); --green2: #467d2e; --green-light: #edf6e2; --ink: #1d2a14; --muted: #4f5c48;
+    }
+    body {
+      background-color: var(--fairway);
+      background-image: repeating-linear-gradient(135deg, var(--fairway) 0 70px, var(--fairway-stripe) 70px 140px);
+    }
+
+    header { background: var(--rough); border-bottom: 8px solid var(--green2); }
+    .label { background: var(--green-light); color: var(--rough-deep); }
+    .button { background: var(--bunker); color: var(--ink); border: 2px solid var(--bunker-edge); }
+    .button:hover { background: var(--bunker-hover); }
+    footer { color: var(--rough-deep); border-top: 0; }
+    footer strong { color: var(--ink); }
   </style>
 </head>
 <body>
