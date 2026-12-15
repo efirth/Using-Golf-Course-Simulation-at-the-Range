@@ -12,25 +12,131 @@ const BUILT_IN_COURSES = [
     location: "Renton, WA",
     note: "Real course · white tees · 5,698 yards · par 72",
     real: true,
+    // Hole layouts from Ella's walk-through of the course after testing with Walter.
+    // from/to = where along the hole (0 = tee, 1 = green). "bottom" = tee end, "top" = green end.
     holes: [
-      { par: 4, yards: 290, tee: { left: "ob" },                      green: {},                                   tip: "Uphill opener. Out-of-bounds left, bunkers in play off the tee." },
-      { par: 3, yards: 128, tee: {},                                  green: { left: "water", right: "trees", long: "trees" }, tip: "Downhill par 3. Water all along the left of the green." },
-      { par: 4, yards: 350, tee: { left: "water" },                   green: { right: "bunker", long: "bunker" },  tip: "Cedar River runs down the left. Long, narrow green." },
-      { par: 4, yards: 303, tee: {},                                  green: { right: "bunker", long: "bunker" },  tip: "Two big bunkers guard the green, front right and back left." },
-      { par: 5, yards: 475, tee: { left: "ob" },                      green: { left: "bunker" },                   tip: "Severe dogleg left. Out-of-bounds left and bunkers at the corner." },
-      { par: 3, yards: 122, tee: {},                                  green: { short: "water", long: "bunker" },   tip: "All carry over water. Bunker behind the green." },
-      { par: 5, yards: 526, tee: { left: "bunker", right: "trees" },  green: { right: "water" },                   tip: "Longest hole. Fairway bunkers left, lake along the right near the green." },
-      { par: 4, yards: 309, tee: { left: "trees", right: "trees" },   green: {},                                   tip: "Tree-lined. A tee shot right of center gets blocked out." },
-      { par: 4, yards: 310, tee: { left: "water", right: "bunker" },  green: { left: "water" },                    tip: "Downhill. Water left the whole way, bunkers and big trees right." },
-      { par: 5, yards: 490, tee: { right: "water" },                  green: { left: "bunker" },                   tip: "Narrow. Maplewood Creek runs right, then crosses about 75 yards out." },
-      { par: 4, yards: 380, tee: { right: "water" },                  green: { left: "bunker" },                   tip: "Slight dogleg right. Creek and trees right, two-tiered green." },
-      { par: 3, yards: 150, tee: {},                                  green: { left: "water", right: "water", long: "bunker" }, tip: "Creek on both sides of a sloping green. Three is a great score." },
-      { par: 4, yards: 350, tee: { right: "trees" },                  green: { short: "bunker" },                  tip: "Dogleg. Long tee shots run into the trees. Bunkered green." },
-      { par: 3, yards: 120, tee: {},                                  green: { short: "bunker", long: "bunker" },  tip: "Short par 3 with bunkers short and long." },
-      { par: 5, yards: 425, tee: { left: "water" },                   green: { left: "water", right: "trees" },    tip: "Uphill. Hazard down the entire left. Last 70 yards are narrow." },
-      { par: 4, yards: 350, tee: { left: "trees", right: "trees" },   green: { left: "bunker" },                   tip: "Tree-lined fairway. Bunker left of the green." },
-      { par: 4, yards: 365, tee: { left: "trees", right: "trees" },   green: { short: "bunker", long: "water" },   tip: "Slight dogleg left. Bunkers in front, hazard behind the green." },
-      { par: 4, yards: 255, tee: { left: "ob", right: "water" },      green: { left: "bunker", right: "water", long: "ob" }, tip: "Finisher: OB left, lake right. Low and high numbers both happen here." }
+      { par: 4, yards: 290, bend: { dir: "right", at: 0.82, amount: "slight" },
+        features: [
+          { type: "ob", side: "left", from: 0.1, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 },
+          { type: "bunker", side: "inRight", from: 0.66, to: 0.78, count: 2 }
+        ],
+        green: {}, tip: "Slight dogleg right over the last 50 yards. Trees all down the right, two bunkers just before the turn." },
+      { par: 3, yards: 128,
+        features: [
+          { type: "water", side: "left", from: 0.05, to: 0.97 },
+          { type: "trees", side: "right", from: 0.05, to: 0.8 }
+        ],
+        green: { left: "water", right: "trees", long: "trees" }, tip: "Wetlands along the whole left side. Trees right until the green." },
+      { par: 4, yards: 350, bend: { dir: "left", at: 0.55, amount: "slight" },
+        features: [
+          { type: "water", side: "cross", from: 0.03, to: 0.115 },
+          { type: "trees", side: "left", from: 0.13, to: 0.95 },
+          { type: "water", side: "left", from: 0.15, to: 0.95, behind: true },
+          { type: "trees", side: "right", from: 0.13, to: 0.95 }
+        ],
+        green: { right: "bunker", long: "bunker" }, tip: "Carry the 30-yard hazard right off the tee. Trees both sides with water behind the left trees. Bends slightly left." },
+      { par: 4, yards: 303,
+        features: [
+          { type: "water", side: "right", from: 0.06, to: 0.19 },
+          { type: "trees", side: "left", from: 0.05, to: 0.95 }
+        ],
+        green: { right: "bunker", left: ["bunker", "trees"] }, tip: "Water bottom right for 40 yards. Trees all down the left, and past the bunker left of the green." },
+      { par: 5, yards: 475, bend: { dir: "left", at: 0.21, amount: "sharp" },
+        features: [
+          { type: "ob", side: "left", from: 0.1, to: 0.95, behind: true },
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 },
+          { type: "bunker", side: "inRight", from: 0.14, to: 0.2, count: 2 },
+          { type: "bunker", side: "inLeft", from: 0.22, to: 0.36, count: 3 }
+        ],
+        green: { left: "bunker" }, tip: "Sharp dogleg left after 100 yards. Two bunkers right at 80 yards, three inside the turn on the left." },
+      { par: 3, yards: 122,
+        features: [
+          { type: "water", side: "inLeft", from: 0.1, to: 0.86 }
+        ],
+        green: { left: "water", long: "bunker" }, tip: "Water covers the left half of the hole from the tee to the green. Bunker behind the green." },
+      { par: 5, yards: 526,
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "bunker", side: "inLeft", from: 0.35, to: 0.45, count: 2 },
+          { type: "trees", side: "right", from: 0.05, to: 0.5 },
+          { type: "water", side: "right", from: 0.5, to: 0.95 }
+        ],
+        green: { right: "water" }, tip: "Longest hole. Trees all down the left. Trees right until the water takes over halfway up." },
+      { par: 4, yards: 309, bend: { dir: "right", at: 0.68, amount: "slight" },
+        features: [
+          { type: "water", side: "left", from: 0.05, to: 0.31 },
+          { type: "trees", side: "left", from: 0.31, to: 0.95 },
+          { type: "trees", side: "right", from: 0.31, to: 0.95 }
+        ],
+        green: { left: "trees", right: "trees", long: "trees" }, tip: "Slight dogleg right over the last 100 yards. Water bottom left for 80 yards. Trees surround the green, with a narrow opening at the bend." },
+      { par: 4, yards: 310,
+        features: [
+          { type: "road", side: "diagonal", from: 0.1, to: 0.5, fromSide: "left", toSide: "right" },
+          { type: "water", side: "left", from: 0.5, to: 0.97 },
+          { type: "bunker", side: "right", from: 0.45, to: 0.55, small: true }
+        ],
+        green: { left: "water" }, tip: "A cart road cuts across diagonally (free relief). Water left from halfway up to the green. Small bunker right in the middle." },
+      { par: 5, yards: 490,
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "water", side: "cross", from: 0.75, to: 0.8 }
+        ],
+        green: { left: "bunker" }, tip: "Trees down the left. A river crosses the fairway where the last quarter begins. Lay up or carry it." },
+      { par: 4, yards: 380, bend: { dir: "right", at: 0.6, amount: "slight" },
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 },
+          { type: "water", side: "right", from: 0.2, to: 0.9, behind: true }
+        ],
+        green: { left: "bunker" }, tip: "Slight dogleg right. Trees line both sides, with the creek behind the right trees. Bunker left of a two-tiered green." },
+      { par: 3, yards: 150,
+        features: [
+          { type: "trees", side: "tee", from: 0, to: 0.05 },
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "water", side: "right", from: 0.05, to: 0.55 }
+        ],
+        green: { left: "bunker", long: "bunker" }, tip: "Trees around the tee box and down the left. Water right for the first 80 yards. Bunker front left of the green." },
+      { par: 4, yards: 350,
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 }
+        ],
+        greenShape: "peanut",
+        green: { left: "bunker", right: "bunker" }, tip: "Trees line both sides. Peanut-shaped green with bunkers left and right." },
+      { par: 3, yards: 120,
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 }
+        ],
+        green: { short: "bunker", long: ["bunker", "trees"] }, tip: "Short par 3 with trees left, right, and behind. Bunkers short and long." },
+      { par: 5, yards: 425,
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 }
+        ],
+        green: { left: "trees", right: ["bunker", "trees"], long: "trees" }, tip: "Trees all the way around, tee to green. Bunker front right of the green." },
+      { par: 4, yards: 350,
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 }
+        ],
+        green: { left: ["bunker", "trees"], right: "trees", long: "trees" }, tip: "Trees all the way around, like 15. Bunker left of the green." },
+      { par: 4, yards: 365, bend: { dir: "left", at: 0.6, amount: "slight" },
+        features: [
+          { type: "trees", side: "left", from: 0.05, to: 0.95 },
+          { type: "trees", side: "right", from: 0.05, to: 0.95 }
+        ],
+        green: { short: "bunker" }, tip: "Slight dogleg left. Trees line both sides. Bunker short of the green." },
+      { par: 4, yards: 255, bend: { dir: "right", at: 0.12, amount: "slight" },
+        features: [
+          { type: "road", side: "cross", from: 0.08, to: 0.11 },
+          { type: "ob", side: "left", from: 0.15, to: 0.95 },
+          { type: "bunker", side: "inLeft", from: 0.42, to: 0.58, count: 2 },
+          { type: "water", side: "right", from: 0.5, to: 0.9 }
+        ],
+        green: { right: "bunker", left: "bunker", long: "ob" }, tip: "Cart road right after the tee (free relief). Gentle curve right, two bunkers middle left, 100 yards of water right up to the green." }
     ]
   },
   {

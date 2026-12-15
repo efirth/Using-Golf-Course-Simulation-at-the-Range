@@ -38,11 +38,55 @@ function shapeOf(dir, hand) {
 
 function sortedBag(bag) { return [...bag].sort((a, b) => b.yards - a.yards); }
 
+// ---------- Hole layout helpers ----------
+// A hole can describe its hazards two ways:
+//  - simple: tee: { left, right } and green: { left, right, short, long }
+//  - detailed: features: [{ type, side, from, to, count, behind }]
+//      type: water | ob | trees | bunker | road
+//      side: left | right (beside the fairway), inLeft | inRight (inside the fairway's edge),
+//            cross (all the way across the hole), tee (around the tee box), diagonal (roads)
+//      from/to: where it starts and ends, as a share of the hole (0 = tee, 1 = green)
+//      behind: sits behind other trouble on that side (e.g. water behind trees)
+// Green trouble can be one type or a list, nearest first: left: ["bunker", "trees"].
+
+function featuresOf(hole) {
+  if (hole.features) return hole.features;
+  const f = [];
+  ["left", "right"].forEach(side => { if (hole.tee && hole.tee[side]) f.push({ type: hole.tee[side], side, from: 0.2, to: 0.9 }); });
+  return f;
+}
+function greenList(hole, zone) {
+  const v = hole.green && hole.green[zone];
+  return !v ? [] : Array.isArray(v) ? v : [v];
+}
+function greenFirst(hole, zone) { return greenList(hole, zone)[0] || null; }
+
+const SEVERITY = { ob: 4, water: 3, trees: 2, bunker: 1 };
+
+// The trouble a shot finds when it misses to one side and lands at share p of the hole.
+function sideTroubleAt(hole, dir, p) {
+  const inside = dir === "left" ? "inLeft" : "inRight";
+  const hits = featuresOf(hole).filter(f => f.type !== "road" && (f.side === dir || f.side === inside) && p >= f.from - 0.03 && p <= f.to + 0.03);
+  if (!hits.length) return null;
+  // Trouble inside the fairway's edge is reached first, then the front row, then anything behind it.
+  const rank = f => (f.side === inside ? 0 : f.behind ? 2 : 1);
+  hits.sort((x, y) => rank(x) - rank(y) || SEVERITY[y.type] - SEVERITY[x.type]);
+  return hits[0];
+}
+function crossAt(hole, p) {
+  return featuresOf(hole).find(f => f.side === "cross" && p >= f.from && p <= f.to) || null;
+}
+// Trouble that crosses the hole between two points (for aiming advice).
+function crossBetween(hole, p1, p2) {
+  return featuresOf(hole).find(f => f.side === "cross" && f.type !== "road" && f.from > p1 && f.from < p2 + 0.02) || null;
+}
+
 // Suggests a club and an aiming tip for the next full shot.
 function recommendShot(hole, remaining, lie, isTeeShot, bag) {
   const clubs = sortedBag(bag);
   const mult = LIE_INFO[lie].mult;
   const goingForGreen = clubs[0].yards * mult >= remaining - 15 || hole.par === 3 && isTeeShot;
+  const traveled = hole.yards - remaining;
   let club;
 
   if (lie === "trees") {
@@ -51,32 +95,47 @@ function recommendShot(hole, remaining, lie, isTeeShot, bag) {
   }
 
   if (goingForGreen) {
-    // Shortest club that still gets there.
     const reach = clubs.filter(c => c.yards * mult >= remaining - 5);
     club = reach.length ? reach[reach.length - 1] : clubs[0];
-  } else if (isTeeShot) {
-    const both = hole.tee.left && hole.tee.right;
-    club = both && clubs.length > 1 ? clubs[1] : clubs[0];
   } else {
-    // Long second shot: avoid the driver off the deck.
-    club = clubs.length > 1 ? clubs[1] : clubs[0];
+    const both = featuresOf(hole).some(f => f.side === "left" && f.type !== "trees" && f.type !== "road") &&
+                 featuresOf(hole).some(f => f.side === "right" && f.type !== "trees" && f.type !== "road");
+    club = isTeeShot ? (both && clubs.length > 1 ? clubs[1] : clubs[0]) : (clubs.length > 1 ? clubs[1] : clubs[0]);
   }
 
-  const zones = goingForGreen ? hole.green : hole.tee;
+  // A hazard crossing the fairway ahead: carry it, or lay up short of it.
+  const notes = [];
+  const landP = (traveled + club.yards * mult) / hole.yards;
+  const cross = crossBetween(hole, traveled / hole.yards, landP);
+  if (cross) {
+    const toFront = Math.round(cross.from * hole.yards - traveled);
+    const toCarry = Math.round(cross.to * hole.yards - traveled);
+    const name = cross.type === "water" ? "Water" : "A hazard";
+    // Shortest club that still carries it with a little to spare, or else lay up short of it.
+    const carriers = clubs.filter(c => c.yards * mult * 0.9 >= toCarry);
+    if (carriers.length) {
+      if (club.yards * mult * 0.9 < toCarry) club = carriers[carriers.length - 1];
+      notes.push(`${name} crosses ${toFront} yards ahead. You need about ${toCarry} yards to carry it.`);
+    } else {
+      const lay = clubs.filter(c => c.yards * mult <= toFront - 10);
+      if (lay.length) { club = lay[0]; notes.push(`Lay up: ${name.toLowerCase()} crosses ${toFront} yards ahead, too far to carry safely.`); }
+    }
+  }
+
   let target;
   if (goingForGreen) {
-    const trouble = ["left", "right", "short", "long"].filter(s => zones[s]).map(s => `${hazardText(zones[s])} ${s}`);
+    const trouble = ["left", "right", "short", "long"].filter(z => greenFirst(hole, z)).map(z => `${hazardText(greenFirst(hole, z))} ${z}`);
     target = trouble.length ? `Middle of the green. Trouble: ${trouble.join(", ")}.` : "Middle of the green. No big trouble, so make a confident swing.";
-  } else if (zones.left && zones.right) {
-    target = `Narrow target: ${hazardText(zones.left)} left and ${hazardText(zones.right)} right. ${club.club === clubs[0].club ? "" : "Club down for control."}`.trim();
-  } else if (zones.left) {
-    target = `Favor the right side: ${hazardText(zones.left)} on the left.`;
-  } else if (zones.right) {
-    target = `Favor the left side: ${hazardText(zones.right)} on the right.`;
   } else {
-    target = "Aim at the center of the fairway.";
+    const p = Math.min(0.95, (traveled + club.yards * mult) / hole.yards);
+    const l = sideTroubleAt(hole, "left", p), r = sideTroubleAt(hole, "right", p);
+    if (l && r) target = `Narrow landing area: ${hazardText(l.type)} left and ${hazardText(r.type)} right. Pick a small target.`;
+    else if (l) target = `Favor the right side: ${hazardText(l.type)} on the left where you'll land.`;
+    else if (r) target = `Favor the left side: ${hazardText(r.type)} on the right where you'll land.`;
+    else target = "Aim at the center of the fairway.";
+    if (hole.bend && p >= hole.bend.at - 0.1) target += ` The hole bends ${hole.bend.dir} here.`;
   }
-  return { club: club.club, goingForGreen, target };
+  return { club: club.club, goingForGreen, target: [target, ...notes].join(" ") };
 }
 
 // Works out where a full shot ends up.
@@ -87,16 +146,33 @@ function playShot(hole, remaining, lie, input, bag) {
   const lieMult = LIE_INFO[lie].mult;
   const distMult = input.dist === "short" ? 0.8 : input.dist === "long" ? 1.1 : 1.0;
   let carry = clubYards * lieMult * distMult;
+  // A short shot that was also hit fat or thin barely gets going (a chunk or a topped shot).
+  if (input.dist === "short" && input.contact === "fat") carry *= 0.4;
+  if (input.dist === "short" && input.contact === "thin") carry *= 0.55;
   if (lie === "trees") carry = Math.min(carry, 100);
   const goingForGreen = lie !== "trees" && clubYards * lieMult >= remaining - 15;
   const out = { penalty: 0, onGreen: false, shortGame: false, greenBunker: false, hazardHit: null, fairway: false };
+  const traveled = hole.yards - remaining;
+  const landP = Math.min(1, (traveled + carry) / hole.yards);
+
+  // Came up short in trouble that crosses the hole?
+  const cross = !(goingForGreen && input.dir === "straight" && input.dist === "on") ? crossAt(hole, landP) : null;
+  if (cross && cross.type === "road") {
+    const left = Math.max(Math.round(remaining - carry), 10);
+    return { ...out, remaining: left, lie: "fairway", shortGame: left <= SHORT_GAME_YARDS, message: `On the cart road: free relief, no penalty. ${left} yards to go.` };
+  }
+  if (cross && (cross.type === "water" || cross.type === "ob")) {
+    // Drop on the near side of the hazard and play over it again.
+    const left = Math.round(hole.yards * (1 - cross.from)) + 5;
+    return { ...out, remaining: Math.min(left, hole.yards), lie: "rough", penalty: 1, hazardHit: cross.type, message: `Came up short in the ${hazardText(cross.type)} that crosses the hole. +1 penalty stroke. Drop and hit over it from ${left} yards.` };
+  }
 
   if (goingForGreen) {
     if (input.dir === "straight" && input.dist === "on") {
       return { ...out, remaining: 0, lie: "green", onGreen: true, message: "On the green! Nice shot." };
     }
     const zone = input.dir !== "straight" ? input.dir : input.dist === "short" ? "short" : "long";
-    const hazard = hole.green[zone];
+    const hazard = greenFirst(hole, zone);
     let left = Math.round(Math.abs(remaining - carry));
     if (hazard === "water") {
       return { ...out, remaining: 25, lie: "rough", penalty: 1, shortGame: true, hazardHit: "water", message: `Splash: water ${zone} of the green. +1 penalty stroke. Drop and chip from about 25 yards.` };
@@ -123,7 +199,8 @@ function playShot(hole, remaining, lie, input, bag) {
     const shortGame = left <= SHORT_GAME_YARDS;
     return { ...out, remaining: left, lie: "fairway", shortGame, fairway: true, message: `In the fairway, ${left} yards to go.` };
   }
-  const hazard = hole.tee[input.dir];
+  const found = sideTroubleAt(hole, input.dir, landP);
+  const hazard = found && found.type;
   if (hazard === "water") {
     left = Math.max(left, 20);
     return { ...out, remaining: left, lie: "rough", penalty: 1, shortGame: left <= SHORT_GAME_YARDS, hazardHit: "water", message: `Splash: water ${input.dir}. +1 penalty stroke. Drop with ${left} yards to go.` };
@@ -142,8 +219,8 @@ function playShot(hole, remaining, lie, input, bag) {
 
 // Whether a shot had trouble in play (used to compare pressure vs. no-pressure shots).
 function pressureFor(hole, goingForGreen) {
-  const zones = goingForGreen ? hole.green : hole.tee;
-  return Object.values(zones).some(v => v === "water" || v === "ob");
+  if (goingForGreen) return ["left", "right", "short", "long"].some(z => greenList(hole, z).some(v => v === "water" || v === "ob"));
+  return featuresOf(hole).some(f => f.type === "water" || f.type === "ob");
 }
 
 // ---------- Analysis and coaching ----------
@@ -256,5 +333,5 @@ function coachingFor(stats) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { DEFAULT_BAG, LIE_INFO, recommendShot, playShot, pressureFor, shapeOf, analyzeShots, coachingFor, SHORT_GAME_YARDS };
+  module.exports = { DEFAULT_BAG, LIE_INFO, recommendShot, playShot, pressureFor, shapeOf, analyzeShots, coachingFor, SHORT_GAME_YARDS, featuresOf, greenList, sideTroubleAt, crossAt };
 }

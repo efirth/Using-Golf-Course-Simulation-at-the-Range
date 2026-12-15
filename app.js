@@ -33,6 +33,23 @@ function hazardChips(zones, prefix) {
   return Object.entries(zones).filter(([, v]) => v).map(([side, v]) =>
     `<span class="chip haz-${v}">${prefix ? prefix + " " : ""}${hazardText(v)} ${side}</span>`).join("");
 }
+// Short labels for the trouble on a hole, e.g. "Left: trees", "Crossing: water", "Green right: bunker".
+function featureChips(hole) {
+  const seen = new Set(), chips = [];
+  const add = (type, label) => {
+    const key = type + label;
+    if (seen.has(key)) return; seen.add(key);
+    chips.push(`<span class="chip haz-${type}">${label}</span>`);
+  };
+  const sideName = { left: "Left", inLeft: "Left", right: "Right", inRight: "Right", cross: "Crossing", tee: "Around tee", diagonal: "Across" };
+  featuresOf(hole).forEach(f => {
+    if (f.type === "road") add("road", `${sideName[f.side] || ""}: cart road (free relief)`);
+    else add(f.type, `${sideName[f.side] || f.side}: ${hazardText(f.type)}`);
+  });
+  ["left", "right", "short", "long"].forEach(z => greenList(hole, z).forEach(t => add(t, `Green ${z}: ${hazardText(t)}`)));
+  if (hole.bend) chips.unshift(`<span class="chip">${hole.bend.amount === "sharp" ? "Sharp" : "Slight"} dogleg ${hole.bend.dir}</span>`);
+  return chips.join("");
+}
 function go(screen, extra) { location.hash = screen + (extra ? "/" + extra : ""); }
 
 // ---------- Home ----------
@@ -108,7 +125,7 @@ function startRound() {
 
 function newHoleState(hole) {
   return { remaining: hole.yards, lie: "tee", strokes: 0, phase: "full", shotNum: 1, fairway: null, gir: false, chipClose: false, greenBunker: false,
-           trail: [{ x: MAP.cx, y: MAP.teeY }] };
+           trail: [teePoint(hole)] };
 }
 
 function abandonRound() {
@@ -157,7 +174,7 @@ function renderPlay() {
       ${holeMapSVG(hole, h.trail || [])}
       <div class="mapside">
         ${hole.tip ? `<p class="tip">${esc(hole.tip)}</p>` : ""}
-        <div class="chips">${hazardChips(hole.tee, "Tee:")}${hazardChips(hole.green, "Green:")}</div>
+        <div class="chips">${featureChips(hole)}</div>
         ${flash ? `<div class="flash ${flash.kind}">${esc(flash.text)}</div>` : ""}
       </div>
     </div>`;
@@ -225,13 +242,13 @@ function logShot() {
   h.lie = res.lie;
   h.greenBunker = res.greenBunker;
   h.trail = h.trail || [];
-  const prev = h.trail[h.trail.length - 1] || { x: MAP.cx, y: MAP.teeY };
+  const prev = h.trail[h.trail.length - 1] || teePoint(hole);
   if (res.hazardHit === "ob") {
     // Show where it went out, then back to the same spot to replay.
-    h.trail.push({ x: MAP.cx + (picks.dir === "left" ? -1 : 1) * 80, y: Math.max(prev.y - 50, MAP.greenY), penalty: true });
+    h.trail.push(obPoint(prev, picks.dir));
     h.trail.push({ x: prev.x, y: prev.y });
   } else if (res.onGreen) {
-    h.trail.push(greenPoint());
+    h.trail.push(greenPoint(hole));
   } else {
     const p = mapPoint(hole, res.remaining, sideFor(picks.dir, res.lie));
     if (res.hazardHit === "water") p.penalty = true;
@@ -269,7 +286,7 @@ function chip(result) {
   current.shots.push({ type: "short", hole: hole.number, result, bunker: h.greenBunker });
   h.trail = h.trail || [];
   if (result === "miss") h.trail.push(mapPoint(hole, 12, 0.7));
-  else h.trail.push(result === "close" ? greenPoint() : { x: MAP.cx - 10, y: MAP.greenY + 12 });
+  else h.trail.push(result === "close" ? greenPoint(hole) : greenPoint(hole, -10, 12));
   if (result === "miss") {
     h.remaining = 12; h.greenBunker = false;
     flash = { text: "Missed the green. Chip again.", kind: "bad" };
